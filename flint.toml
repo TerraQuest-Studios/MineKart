@@ -1,0 +1,3 @@
+[files]
+# git submodules, linted upstream
+includes = ["**", "!mods/minekart/**", "!mods/mobkit/**", "!mods/trackelements/**"]
