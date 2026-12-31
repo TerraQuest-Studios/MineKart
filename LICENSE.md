@@ -38,10 +38,6 @@ mk_hotbar.png cc-by-sa 4.0 zughy and tweaked by wsor4035
 mk_hotbar_selector.png CC0 wsor4035
 mk_character_*.png CC0 Kenney (kenney.nl), Blocky Characters 2.0
 mk_racing_*.png CC0 Kenney (kenney.nl), Racing Kit 1.2
-mk_asphalt_line.png Thomas--S CC-BY-SA 3.0
-mk_asphalt.png webD97 CC-BY-SA 3.0
-mk_palette.png wsor CC0
-mk_track_edge.png Cisoun CC BY-SA 3.0
 
 # Third Party
 see submodule d240z for its license
