@@ -23,6 +23,7 @@ core.register_chatcommand("edit_mode", {
         local player = core.get_player_by_name(name)
         if not player then
             core.chat_send_player(name, "[mk_editor]: you are not in game")
+            return
         end
 
         if core.is_yes(param) then
