@@ -26,6 +26,23 @@ core.override_item("d240z:car", {
     end
 })
 
+-- As players keep their car item, picking up a car must not give them another one.
+-- d240z only checks for an identical item, which a painted car never matches, and
+-- drops what does not fit in the inventory.
+local car_entity = core.registered_entities["d240z:car"]
+local punch_car = car_entity.on_punch
+
+function car_entity:on_punch(puncher, ...)
+    self.puncher_has_car = puncher and puncher:is_player()
+        and puncher:get_inventory():contains_item("main", "d240z:car")
+    return punch_car(self, puncher, ...)
+end
+
+-- The paint is set when placing the car, so the item does not need to keep it
+function car_entity:get_item()
+    return ItemStack(self.puncher_has_car and "" or "d240z:car")
+end
+
 local function generate_formspec(player)
     local cv = player:get_meta():get_int("inv_cart_color")+1
     --if cv > #colors then
