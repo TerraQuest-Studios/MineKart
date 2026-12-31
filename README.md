@@ -21,6 +21,7 @@ clone the game and clone submodules
 
 ## Tracks
 
+The game starts with a new random track.
 `/gen_map` replaces the track with a new random one, and puts everyone at the start.
 `/gen_map <seed>` makes the same track every time.
 

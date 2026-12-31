@@ -35,6 +35,7 @@ mk_bedrock.png CC-BY-SA 3.0 StarNinjas
 mk_dirt.png CC0 jp
 mk_grass.png CC0 jp
 mk_character_*.png CC0 Kenney (kenney.nl), Blocky Characters 2.0
+mk_intro_*.png CC0 wsor
 mk_racing_*.png CC0 Kenney (kenney.nl), Racing Kit 1.2
 
 # Third Party

@@ -626,6 +626,13 @@ local function get_world_pos(base, x, z)
     return vector.new(base.x + rx - 0.5, GROUND + 0.7, base.z + rz - 0.5), -base.r * math.pi / 2
 end
 
+local function move_player_to_start(player, track)
+    local pos, yaw = get_world_pos(track.base, 5, 22)
+    player:set_pos(pos)
+    player:set_look_horizontal(yaw % (2 * math.pi))
+    player:set_look_vertical(0)
+end
+
 -- Everyone in the area would be stuck in the new track, so they go to the start
 local function move_to_start(track)
     local cars = 0
@@ -640,10 +647,7 @@ local function move_to_start(track)
             object:set_yaw(yaw)
             object:set_pos(pos)
         elseif object:is_player() and not object:get_attach() then
-            local pos, yaw = get_world_pos(track.base, 5, 22)
-            object:set_pos(pos)
-            object:set_look_horizontal(yaw % (2 * math.pi))
-            object:set_look_vertical(0)
+            move_player_to_start(object, track)
         end
     end
 end
@@ -678,6 +682,12 @@ function mk_track_manager.make_track(seed)
     return best
 end
 
+local current_track -- nil until the first one is in the world
+
+function mk_track_manager.is_ready()
+    return current_track ~= nil
+end
+
 -- Replaces the track in the world. callback(track) is called when it is done, with nil
 -- if there is no track for this seed.
 function mk_track_manager.generate_track(seed, callback)
@@ -688,15 +698,45 @@ function mk_track_manager.generate_track(seed, callback)
     mk_track_manager.emerge_area(vector.new(0, 0, 0), vector.new(SIZE - 1, TOP, SIZE - 1), function()
         write_track(track)
         move_to_start(track)
+        current_track = track
         callback(track)
     end)
 end
+
+local function get_random_seed()
+    return math.random(1, 999999)
+end
+
+-- There is a new track every time the game starts
+local function generate_first_track()
+    local seed = get_random_seed()
+    mk_track_manager.generate_track(seed, function(track)
+        if not track then
+            return core.after(0, generate_first_track)
+        end
+        core.log("action", "[mk_track_manager] starting with track " .. seed)
+        -- Also those who left the game outside of the area
+        for _, player in ipairs(core.get_connected_players()) do
+            if not player:get_attach() then
+                move_player_to_start(player, track)
+            end
+        end
+    end)
+end
+
+core.after(0, generate_first_track)
+
+core.register_on_joinplayer(function(player)
+    if current_track then
+        move_player_to_start(player, current_track)
+    end
+end)
 
 core.register_chatcommand("gen_map", {
     params = "[<seed>]",
     description = "generate a new race track, the same seed makes the same track",
     func = function(name, param)
-        local seed = tonumber(param) or (param == "" and math.random(1, 999999))
+        local seed = tonumber(param) or (param == "" and get_random_seed())
         if not seed then
             return false, "the seed has to be a number"
         end

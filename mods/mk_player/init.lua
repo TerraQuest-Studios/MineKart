@@ -8,7 +8,6 @@ core.register_on_newplayer(function(ObjectRef)
     ObjectRef:hud_set_hotbar_itemcount(1)
     ObjectRef:get_inventory():set_size("main", 1)
     ObjectRef:get_inventory():set_stack("main", 1, "d240z:car")
-    core.chat_send_player(ObjectRef:get_player_name(), "use /gen_map to create a new map")
 end)
 
 core.register_on_joinplayer(function(player)
