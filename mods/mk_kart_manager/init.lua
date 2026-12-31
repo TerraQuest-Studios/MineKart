@@ -115,11 +115,12 @@ local function generate_formspec(player)
         "box[0,0;13.8,13.6;#6b7688]",
         "model[0,0;13.8,13.6;car;mk_car_preview.glb;", table.concat(textures, ","), ";-20,165;false;true;1,1]",
         --choices
+        --the files in fonts/ replace the regular and bold fonts of the whole game with Kenney Future
         "style_type[label;font=bold;font_size=*1.4]",
         "label[", TILES_X, ",0.9;Car color]",
         "label[", TILES_X, ",7.5;Driver]",
-        "style_type[label;font=normal;font_size=*1.1;textcolor=#b8c0cc]",
-        "label[", TILES_X, ",1.5;", esc(color_tiles[color].description), " - for the next car you place]",
+        "style_type[label;font=bold;font_size=*0.85;textcolor=#b8c0cc]",
+        "label[", TILES_X, ",1.5;", esc(color_tiles[color].description), " - for your next car]",
         "label[", TILES_X, ",8.1;", esc(character.description), "]",
     }
     add_tiles(formspec, 2, color_tiles, color)

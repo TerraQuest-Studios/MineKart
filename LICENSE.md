@@ -22,6 +22,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
+# Fonts
+bold.ttf, regular.ttf CC0 Kenney (kenney.nl), Kenney Fonts - kenvector_future.ttf, renamed so Luanti uses it as the
+bold and regular font
+
 # Models
 mk_car_preview.glb CC BY 4.0 Sprint (https://sketchfab.com/Sprintpt) and wsor4035 - d240z.glb from d240z,
 with the seated mk_character.glb from mk_player (CC0 Kenney) added as the driver
