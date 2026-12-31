@@ -23,3 +23,16 @@ for name, def in pairs(core.registered_chatcommands) do
         core.unregister_chatcommand(name)
     end
 end
+
+--builtin privileges to remove, privileges have no mod_origin so these are listed by name
+for _, name in ipairs({
+    "ban",
+    "basic_privs",
+    "bring",
+    "kick",
+    "password",
+    "protection_bypass",
+    "rollback",
+}) do
+    core.registered_privileges[name] = nil
+end
