@@ -26,6 +26,9 @@ THE SOFTWARE.
 mk_car_preview.glb CC BY 4.0 Sprint (https://sketchfab.com/Sprintpt) and wsor4035 - d240z.glb from d240z,
 with the seated mk_character.glb from mk_player (CC0 Kenney) added as the driver
 mk_character.glb CC0 Kenney (kenney.nl), Blocky Characters 2.0
+mk_racing_*.obj CC0 Kenney (kenney.nl), Racing Kit 1.2, converted with util/convert_racing_kit.py
+mk_tyres.obj MIT Copyright (c) 2020 APercy - tyres.b3d from https://github.com/APercy/trackelements,
+converted to obj. The license text above applies to it as well
 
 # Textures
 mk_bedrock.png CC-BY-SA 3.0 StarNinjas
@@ -34,10 +37,11 @@ mk_grass.png CC0 jp
 mk_hotbar.png cc-by-sa 4.0 zughy and tweaked by wsor4035
 mk_hotbar_selector.png CC0 wsor4035
 mk_character_*.png CC0 Kenney (kenney.nl), Blocky Characters 2.0
+mk_racing_*.png CC0 Kenney (kenney.nl), Racing Kit 1.2
 mk_asphalt_line.png Thomas--S CC-BY-SA 3.0
 mk_asphalt.png webD97 CC-BY-SA 3.0
 mk_palette.png wsor CC0
 mk_track_edge.png Cisoun CC BY-SA 3.0
 
 # Third Party
-see submodules d240z and trackelements for there respective licenses
+see submodule d240z for its license

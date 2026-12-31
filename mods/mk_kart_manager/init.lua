@@ -1,3 +1,5 @@
+dofile(core.get_modpath("mk_kart_manager") .. "/slopes.lua")
+
 -- d240z does not export its paint module, so load it for the textures
 local paint = dofile(core.get_modpath("d240z") .. "/paint.lua")
 
