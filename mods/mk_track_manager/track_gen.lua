@@ -549,6 +549,17 @@ end
 --the map--
 -----------
 
+-- Returns a function like math.random
+local function make_random(seed)
+    local generator = PcgRandom(seed)
+    return function(low, high)
+        if low then
+            return generator:next(low, high)
+        end
+        return generator:next(0, 2 ^ 24 - 1) / 2 ^ 24
+    end
+end
+
 -- Returns the node that is in the corner of a frame
 local function frame_to_node(at, y)
     return vector.new(
@@ -620,6 +631,17 @@ local function write_track(track)
     vm:close()
 end
 
+-- The same seed always gets the same spectators
+local function fill_stands(track, seed)
+    local random = make_random(seed)
+    mk_crowd.clear()
+    for _, piece in ipairs(track.pieces) do
+        if mk_crowd.is_stand(piece.name) then
+            mk_crowd.add_stand(frame_to_node(piece.at, piece.y), piece.at.r, random)
+        end
+    end
+end
+
 -- Returns a position on the road of a frame in the world, and the yaw to look along it
 local function get_world_pos(base, x, z)
     local rx, rz = rotate(x, z, base.r)
@@ -654,15 +676,7 @@ end
 
 -- Returns the best of a few tracks: {base, pieces, tyres, taken, route, corners}
 function mk_track_manager.make_track(seed)
-    local generator = PcgRandom(seed)
-    -- Like math.random
-    local function random(low, high)
-        if low then
-            return generator:next(low, high)
-        end
-        return generator:next(0, 2 ^ 24 - 1) / 2 ^ 24
-    end
-
+    local random = make_random(seed)
     local best
     local found = 0
     for _ = 1, MAX_TRIES do
@@ -697,6 +711,7 @@ function mk_track_manager.generate_track(seed, callback)
     end
     mk_track_manager.emerge_area(vector.new(0, 0, 0), vector.new(SIZE - 1, TOP, SIZE - 1), function()
         write_track(track)
+        fill_stands(track, seed)
         move_to_start(track)
         current_track = track
         callback(track)

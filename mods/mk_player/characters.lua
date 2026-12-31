@@ -10,6 +10,7 @@ local ANIMATIONS = {
 
 mk_player = {
     model = "mk_character.glb",
+    animations = ANIMATIONS,
     -- In the order they are shown in the inventory
     characters = {
         {name = DEFAULT, description = "Crash test dummy"},

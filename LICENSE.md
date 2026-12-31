@@ -34,6 +34,10 @@ mk_racing_*.obj CC0 Kenney (kenney.nl), Racing Kit 1.2, converted with util/conv
 mk_tyres.obj MIT Copyright (c) 2020 APercy - tyres.b3d from https://github.com/APercy/trackelements,
 converted to obj. The license text above applies to it as well
 
+# Sounds
+mk_crowd_cheer.ogg CC0 FoolBoyMedia - Crowd Cheer (https://freesound.org/people/FoolBoyMedia/sounds/397434/),
+cut, evened out and turned into a mono loop
+
 # Textures
 mk_bedrock.png CC-BY-SA 3.0 StarNinjas
 mk_dirt.png CC0 jp

@@ -8,6 +8,7 @@ globals = {
 
     --mod provided
     "mk_track_manager",
+    "mk_crowd",
     "mk_player",
     "mk_racing_kit",
 }
