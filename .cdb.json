@@ -1,3 +1,4 @@
 {
-    "type": "GAME"
+    "type": "GAME",
+    "licenses": ["MIT"]
 }
