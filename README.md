@@ -11,6 +11,7 @@ Contributions in advice and PR's welcome
 
 ## Links
 
+* [Play in your browser](https://terraqueststudios.net/minekart/)
 * [Github](https://github.com/TerraQuest-Studios/minekart)
 * [Contentdb](https://content.luanti.org/packages/wsor4035/minekart/)
 * [Forums](https://forum.luanti.org/viewtopic.php?t=27295)

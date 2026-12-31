@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Playing MineKart</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" href="../icon.png">
+    <style>
+        body { margin: 0; background: #000; color: #eee; font: 18px/1.5 system-ui, sans-serif; }
+        #message { max-width: 34em; margin: 20vh auto 0; padding: 0 1.5em; text-align: center; }
+        #message a { color: #ff6b70; }
+        /* This is singleplayer and nothing is saved, so these have nothing to do */
+        #settings_tab_open, #settings_tab_upload { display: none !important; }
+        /* A hint about the settings of the page, which would cover the intro */
+        #coach_mark { display: none !important; }
+    </style>
+</head>
+<body>
+    <div id="message" role="status">Loading MineKart...</div>
+    <noscript><p style="text-align: center">MineKart needs JavaScript.</p></noscript>
+    <script>
+        "use strict";
+
+        const RELOADED_KEY = "minekart_isolation_reload";
+
+        function showMessage(text) {
+            const message = document.getElementById("message");
+            message.textContent = text + " ";
+            const link = document.createElement("a");
+            link.href = "../";
+            link.textContent = "Back to the MineKart page";
+            message.append(document.createElement("br"), link);
+        }
+
+        // Returns whether the page can use threads. If not, it reloads once the service worker
+        // that makes it possible is there, which is only needed on the first visit.
+        async function isolate() {
+            if (window.crossOriginIsolated) {
+                sessionStorage.removeItem(RELOADED_KEY);
+                return true;
+            }
+            if (!window.isSecureContext || !navigator.serviceWorker) {
+                throw new Error("service workers are not available");
+            }
+            if (sessionStorage.getItem(RELOADED_KEY)) {
+                sessionStorage.removeItem(RELOADED_KEY);
+                throw new Error("the page is still not isolated after reloading");
+            }
+            await navigator.serviceWorker.register("coi-serviceworker.js");
+            await navigator.serviceWorker.ready;
+            sessionStorage.setItem(RELOADED_KEY, "1");
+            window.location.reload();
+            return false;
+        }
+
+        function loadLauncher() {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = "%ENGINE%/launcher.js";
+                script.onload = resolve;
+                script.onerror = () => reject(new Error("the launcher could not be loaded"));
+                document.head.append(script);
+            });
+        }
+
+        function launch() {
+            // The launcher replaces everything in the body
+            const launcher = new LuantiLauncher();
+
+            // Start clean every time. Packs are unpacked over what is already there, so with
+            // persistent storage files that were removed from the game would never go away.
+            launcher.setStorage("memory");
+
+            const printed = new Map();
+            launcher.onprogress = (task, progress) => {
+                const percent = Math.floor(progress * 10) * 10;
+                if (printed.get(task) === percent) return;
+                printed.set(task, percent);
+                consolePrint(`${task} ${percent}%`);
+            };
+            launcher.onerror = (message) => consolePrint(`ERROR: ${message}`);
+            launcher.onexit = () => showRestartPanel();
+
+            launcher.setLang(getDefaultLanguage());
+            // Only the main menu looks at allowed_mapgens, and this skips the main menu
+            launcher.overrideConf("mg_name", "singlenode");
+
+            // Singleplayer does not need a proxy, so do not connect to the default one
+            launcher.setProxy("", "");
+            settingsTab = settingsTabBeforeConfirm = "about";
+
+            const args = new LuantiArgs();
+            args.go = true;
+            args.gameid = "minekart"; // also loads minekart.pack
+            launcher.launch(args);
+        }
+
+        async function start() {
+            if (typeof WebAssembly !== "object" || !("Suspending" in WebAssembly)) {
+                showMessage("This browser cannot run MineKart yet. "
+                    + "Try the latest version of Chrome or Edge on a computer.");
+                return;
+            }
+            try {
+                if (!await isolate()) return;
+                await loadLauncher();
+            } catch (error) {
+                console.error(error);
+                showMessage(`MineKart could not start: ${error.message}. `
+                    + "Private windows and blocked site data can cause this.");
+                return;
+            }
+            launch();
+        }
+
+        start();
+    </script>
+</body>
+</html>

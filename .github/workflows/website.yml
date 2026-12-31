@@ -1,0 +1,84 @@
+name: website
+
+# Publishes https://terraqueststudios.net/minekart/ and the browser version in its game folder.
+# Needs Settings > Pages > Source to be set to "GitHub Actions".
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # The luanti-wasm commit to build, which itself picks the Luanti version.
+  # Changing this rebuilds the engine.
+  LUANTI_WASM_COMMIT: 9d33f63176aa4d46c069274610b148a13b03c00f
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      # Compiling the engine is slow, so it is only done when the commit above changes,
+      # or when GitHub dropped the cache because nothing used it for a week.
+      - name: Look for a built engine
+        id: engine
+        uses: actions/cache/restore@v6
+        with:
+          path: engine-www
+          key: luanti-wasm-${{ env.LUANTI_WASM_COMMIT }}
+
+      - name: Get luanti-wasm
+        if: steps.engine.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: paradust7/luanti-wasm
+          ref: ${{ env.LUANTI_WASM_COMMIT }}
+          path: luanti-wasm
+
+      - name: Build the engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          docker build luanti-wasm -t luanti-wasm
+          container=$(docker create luanti-wasm)
+          docker cp "$container:/luanti-wasm/www" engine-www
+          docker rm "$container"
+
+      # Saved right away, so a problem further down does not mean compiling it again
+      - name: Keep the engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: engine-www
+          key: luanti-wasm-${{ env.LUANTI_WASM_COMMIT }}
+
+      - name: Build the site
+        run: |
+          sudo apt-get install -y zstd
+          bash web/build_site.sh engine-www site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

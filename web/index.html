@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MineKart</title>
+    <meta name="description" content="A racing game made with Luanti, with a new random track every time. Play it in your browser.">
+    <link rel="canonical" href="https://terraqueststudios.net/minekart/">
+    <link rel="icon" type="image/png" href="icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="MineKart">
+    <meta property="og:description" content="A racing game with a new random track every time. Play it in your browser.">
+    <meta property="og:url" content="https://terraqueststudios.net/minekart/">
+    <meta property="og:image" content="https://terraqueststudios.net/minekart/background.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <style>
+        @font-face { font-family: "Kenvector"; src: url("font.ttf"); font-display: swap; }
+        :root { --asphalt: #2b2b2e; --kerb: #d8262f; --kerb-dark: #96181f; --paint: #f3f4f8; --grey: #b9bbc6; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--asphalt); color: var(--paint); font: 1.0625rem/1.6 system-ui, sans-serif; }
+        a { color: inherit; }
+        a:focus-visible { outline: 3px solid #ffd23f; outline-offset: 4px; }
+
+        .hero {
+            min-height: 82vh; padding: 7vh 1.5rem 3rem;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2rem;
+            background: #5ab4fb url("background.jpg") center / cover; text-align: center;
+        }
+        .hero h1 { margin: 0; line-height: 0; }
+        .hero img { width: min(46rem, 88vw); height: auto; image-rendering: pixelated; }
+        .play {
+            display: inline-block; padding: .7em 1.7em; font: 1.6rem "Kenvector", system-ui, sans-serif; text-decoration: none;
+            background: var(--kerb); box-shadow: 0 .3rem 0 var(--kerb-dark);
+        }
+        .play:hover { background: #e63a42; }
+        .play:active { transform: translateY(.2rem); box-shadow: 0 .1rem 0 var(--kerb-dark); }
+        .note { width: fit-content; margin: 1.3rem auto 0; padding: .3em .8em; background: rgb(20 20 22 / .8); }
+        .touch { display: none; }
+        @media (hover: none) and (pointer: coarse) { .touch { display: block; } }
+
+        /* The edge of the track */
+        .kerb { height: 1rem; background: repeating-linear-gradient(90deg, var(--kerb) 0 3rem, var(--paint) 3rem 6rem); }
+
+        main { max-width: 62rem; margin: 0 auto; padding: 3.5rem 1.5rem; display: grid; gap: 3rem 4rem; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); }
+        h2 { margin: 0 0 1rem; font-size: 1.4rem; }
+        p { margin: 0 0 1rem; }
+        dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .7rem 1.2rem; align-items: center; }
+        dd { margin: 0; }
+        kbd { display: inline-block; padding: .1em .55em; font: 600 .9rem/1.6 system-ui, sans-serif; background: #46464c; box-shadow: 0 .15rem 0 #18181a; }
+        code { padding: .1em .4em; background: #18181a; }
+        footer { padding: 1.5rem; border-top: 1px solid #46464c; color: var(--grey); text-align: center; font-size: .95rem; }
+        footer p { margin: 0 0 .4rem; }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <h1><img src="header.png" alt="MineKart" width="736" height="128"></h1>
+        <div>
+            <a class="play" href="game/">Play now</a>
+            <p class="note">Runs in your browser, about a 20 MB download</p>
+            <p class="note touch">You need a computer with a keyboard to drive</p>
+        </div>
+    </header>
+    <div class="kerb"></div>
+    <main>
+        <section>
+            <h2>A new track every time</h2>
+            <p>Every game starts on the grid of a random track, with the crowd already in the stands.</p>
+            <p>Want another one? Press <kbd>T</kbd> and enter <code>/gen_map</code>. Add a seed, like
+                <code>/gen_map 42</code>, to get the same track again or share it with a friend.
+                Making a track takes a few seconds.</p>
+            <p>To play with others, <a href="https://content.luanti.org/packages/wsor4035/minekart/">get MineKart
+                for Luanti</a>. The browser version is singleplayer and does not save anything.</p>
+        </section>
+        <section>
+            <h2>Controls</h2>
+            <dl>
+                <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Drive forward and back</dd>
+                <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>Steer</dd>
+                <dt><kbd>Space</kbd></dt><dd>Handbrake, drifts while steering</dd>
+                <dt><kbd>E</kbd></dt><dd>Engine on and off</dd>
+                <dt><kbd>Click</kbd></dt><dd>Horn</dd>
+                <dt><kbd>Shift</kbd></dt><dd>Get out of the car</dd>
+                <dt><kbd>Esc</kbd></dt><dd>Menu</dd>
+            </dl>
+        </section>
+    </main>
+    <footer>
+        <p><a href="https://github.com/TerraQuest-Studios/minekart">Source code</a> |
+            <a href="https://content.luanti.org/packages/wsor4035/minekart/">ContentDB</a> |
+            <a href="https://forum.luanti.org/viewtopic.php?t=27295">Forum</a> |
+            <a href="https://terraqueststudios.net/">TerraQuest Studios</a></p>
+        <p>Made with <a href="https://www.luanti.org/">Luanti</a>, running on
+            <a href="https://github.com/paradust7/luanti-wasm">luanti-wasm</a> by paradust.</p>
+    </footer>
+</body>
+</html>

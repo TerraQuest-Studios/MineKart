@@ -724,6 +724,9 @@ function mk_track_manager.generate_track(seed, callback)
 end
 
 local function get_random_seed()
+    -- In the browser the seed from the engine is always the same one, as it does not fit into 32 bits.
+    -- Every thread that starts sets it again for all of them, so this cannot be done any earlier.
+    math.randomseed((os.time() * 1000 + core.get_us_time()) % 2 ^ 31)
     return math.random(1, 999999)
 end
 

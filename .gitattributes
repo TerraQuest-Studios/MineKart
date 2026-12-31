@@ -1,0 +1,6 @@
+# Shell scripts run on Linux in CI
+*.sh text eol=lf
+
+# Not part of the game, so keep it out of ContentDB packages
+/.github export-ignore
+/web export-ignore
