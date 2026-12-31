@@ -693,7 +693,6 @@ function mk_track_manager.generate_track(seed, callback)
 end
 
 core.register_chatcommand("gen_map", {
-    --privs = {mk_editor = true},
     params = "[<seed>]",
     description = "generate a new race track, the same seed makes the same track",
     func = function(name, param)

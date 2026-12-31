@@ -24,8 +24,7 @@ clone the game and clone submodules
 `/gen_map` replaces the track with a new random one, and puts everyone at the start.
 `/gen_map <seed>` makes the same track every time.
 
-The pieces are in `mk_racing_kit`, and can also be placed by hand in edit mode:
-`/giveme mk_racing_kit:road_corner_large`. They are made from [Kenney's Racing Kit](https://kenney.nl/assets/racing-kit)
+The pieces are in `mk_racing_kit`. They are made from [Kenney's Racing Kit](https://kenney.nl/assets/racing-kit)
 with `python util/convert_racing_kit.py <extracted kit> mods/mk_racing_kit`.
 
 ## FAQ

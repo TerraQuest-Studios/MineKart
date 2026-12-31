@@ -11,22 +11,11 @@ core.register_on_newplayer(function(ObjectRef)
     core.chat_send_player(ObjectRef:get_player_name(), "use /gen_map to create a new map")
 end)
 
-local function int_to_bool(int)
-    return int == 1
-end
-
 core.register_on_joinplayer(function(player)
     player:override_day_night_ratio(1)
-    if player:get_meta():get_int("edit_mode") == 1 then
-        player:hud_set_hotbar_itemcount(9)
-    else
-        player:hud_set_hotbar_itemcount(1)
-    end
-    player:hud_set_hotbar_image("mk_hotbar.png")
-    player:hud_set_hotbar_selected_image("mk_hotbar_selector.png")
+    player:hud_set_hotbar_itemcount(1)
     player:hud_set_flags({
-        hotbar = int_to_bool(player:get_meta():get_int("edit_mode")),
-        --wielditem = int_to_bool(player:get_meta():get_int("edit_mode")),
+        hotbar = false,
         healthbar = false,
         breathbar = false,
         minimap_radar = false,

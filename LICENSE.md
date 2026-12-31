@@ -34,8 +34,6 @@ converted to obj. The license text above applies to it as well
 mk_bedrock.png CC-BY-SA 3.0 StarNinjas
 mk_dirt.png CC0 jp
 mk_grass.png CC0 jp
-mk_hotbar.png cc-by-sa 4.0 zughy and tweaked by wsor4035
-mk_hotbar_selector.png CC0 wsor4035
 mk_character_*.png CC0 Kenney (kenney.nl), Blocky Characters 2.0
 mk_racing_*.png CC0 Kenney (kenney.nl), Racing Kit 1.2
 
