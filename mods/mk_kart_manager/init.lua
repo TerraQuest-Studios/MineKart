@@ -43,88 +43,109 @@ function car_entity:get_item()
     return ItemStack(self.puncher_has_car and "" or "d240z:car")
 end
 
-local function generate_formspec(player)
-    local cv = player:get_meta():get_int("inv_cart_color")+1
-    --if cv > #colors then
-        --cv = 1
-        --player:get_meta():set_int("inv_cart_color", 0)
-    --end
+-- The inventory: a preview on the left, and a tile for every choice on the right.
+-- Clicking a tile applies it right away.
+local TILE = 1.35
+local TILE_DISTANCE = 1.5
+local TILES_PER_ROW = 6
+local TILES_X = 14.6
 
-    local display_color = colors[cv]
-    if display_color:find("_") then
-        local split = string.split(display_color, "_")
-        display_color = table.concat(split, " ")
+local esc = core.formspec_escape
+
+local function get_color_description(color)
+    local name = paint.normalize(color)
+    return name and paint.get_description(name) or "Black"
+end
+
+-- Adds a grid of buttons to the formspec. tiles: list of {name, texture, description}
+local function add_tiles(formspec, y, tiles, selected)
+    for index, tile in ipairs(tiles) do
+        local tile_x = TILES_X + (index - 1) % TILES_PER_ROW * TILE_DISTANCE
+        local tile_y = y + math.floor((index - 1) / TILES_PER_ROW) * TILE_DISTANCE
+        local border = index == selected and 0.1 or 0.03
+        local texture = esc(tile.texture)
+        table.insert_all(formspec, {
+            ("box[%f,%f;%f,%f;%s]"):format(tile_x - border, tile_y - border,
+                TILE + 2 * border, TILE + 2 * border, index == selected and "#ffc233ff" or "#ffffff40"),
+            ("style[%s;border=false;fgimg_hovered=%s]"):format(tile.name, texture .. esc("^[brighten")),
+            ("image_button[%f,%f;%f,%f;%s;%s;]"):format(tile_x, tile_y, TILE, TILE, texture, tile.name),
+            ("tooltip[%s;%s]"):format(tile.name, esc(tile.description)),
+        })
     end
+end
 
-    local kt = table.copy(car_textures)
-    kt[1] = paint.get_texture(paint.normalize(colors[cv]))
-    for index, texture in ipairs(kt) do
-        kt[index] = core.formspec_escape(texture)
-    end
-
-    local tr180 = "^[transformR180"
-    local formspec = {
-        "formspec_version[4]",
-        "size[28,15]",
-        "no_prepend[]",
-        "bgcolor[black;neither]",
-        --panel one
-        "background[0,0;7,15;[combine:1x1^\\[noalpha\\^[colorize:#00000070;false]",
-        "image_button[0.5,1;0.3,0.3;mk_next.png"..tr180..";"..cv.."_cln;;true;false;mk_next_hover.png"..tr180.."]",
-        "style_type[label;font_size=20]",
-        "label[1.5,1.15;"..display_color.."]",
-        "image_button[3.5,1;0.3,0.3;mk_next.png;"..cv.."_crn;;true;false;mk_next_hover.png]",
-        "box[4.5,0.9;2,0.5;#808080]",
-        "style_type[button;border=false]",
-        "button[4.5,0.9;2,0.5;Apply;Apply]",
-        --middle
-        "background[7,0;14,15;[combine:1x1^\\[noalpha\\^[colorize:#00000010;false]",
-        "model[8.5,1.5;10,10;test;d240z.glb;"..table.concat(kt, ",")..";-45,135;false;false;1,1]",
-        --panel two
-        "background[21,0;7,15;[combine:1x1^\\[noalpha\\^[colorize:#00000070;false]",
+local color_tiles = {}
+for index, color in ipairs(colors) do
+    color_tiles[index] = {
+        name = "color_" .. index,
+        -- the part of the texture that has the paint
+        texture = paint.get_texture(paint.normalize(color)) .. "^[sheet:4x4:3,3",
+        description = get_color_description(color),
     }
+end
 
-    return formspec
+local character_tiles = {}
+for index, character in ipairs(mk_player.characters) do
+    character_tiles[index] = {
+        name = "character_" .. index,
+        texture = character.texture .. "^[sheet:8x8:1,1", -- the face
+        description = character.description,
+    }
+end
+
+local function generate_formspec(player)
+    local color = player:get_meta():get_int("cart_color") + 1
+    local character = mk_player.get_character(player)
+
+    local textures = table.copy(car_textures)
+    textures[1] = paint.get_texture(paint.normalize(colors[color]))
+    table.insert(textures, character.texture) -- the driver
+    for index, texture in ipairs(textures) do
+        textures[index] = esc(texture)
+    end
+
+    local formspec = {
+        "formspec_version[6]",
+        "size[24,13.6]",
+        "no_prepend[]",
+        "bgcolor[#16181df8]",
+        --preview
+        "box[0,0;13.8,13.6;#6b7688]",
+        "model[0,0;13.8,13.6;car;mk_car_preview.glb;", table.concat(textures, ","), ";-20,165;false;true;1,1]",
+        --choices
+        "style_type[label;font=bold;font_size=*1.4]",
+        "label[", TILES_X, ",0.9;Car color]",
+        "label[", TILES_X, ",7.5;Driver]",
+        "style_type[label;font=normal;font_size=*1.1;textcolor=#b8c0cc]",
+        "label[", TILES_X, ",1.5;", esc(color_tiles[color].description), " - for the next car you place]",
+        "label[", TILES_X, ",8.1;", esc(character.description), "]",
+    }
+    add_tiles(formspec, 2, color_tiles, color)
+    add_tiles(formspec, 8.6, character_tiles, mk_player.get_index(character.name))
+
+    return table.concat(formspec)
 end
 
 core.register_on_joinplayer(function(player)
-    local formspec = generate_formspec(player)
-    player:set_inventory_formspec(table.concat(formspec, ""))
+    player:set_inventory_formspec(generate_formspec(player))
 end)
 
 core.register_on_player_receive_fields(function(player, formname, fields)
     if formname ~= "" then return end
 
-    for key in pairs(fields) do
-        if key:find("cln") then
-            local split = key:split("_")
-            local index = tonumber(split[1])
-            if index == 1 then
-                index = #colors
-            else
-                index = index-1
-            end
-            player:get_meta():set_int("inv_cart_color", index-1)
-            local formspec = generate_formspec(player)
-            core.show_formspec(player:get_player_name(), "", table.concat(formspec, ""))
-        elseif key:find("crn") then
-            local split = key:split("_")
-            local index = tonumber(split[1])
-            if index == #colors then
-                index = 1
-            else
-                index = index+1
-            end
-            player:get_meta():set_int("inv_cart_color", index-1)
-            local formspec = generate_formspec(player)
-            core.show_formspec(player:get_player_name(), "", table.concat(formspec, ""))
-        elseif key == "Apply" then
-            player:get_meta():set_int("cart_color", player:get_meta():get_int("inv_cart_color"))
+    for index in ipairs(colors) do
+        if fields["color_" .. index] then
+            player:get_meta():set_int("cart_color", index - 1)
+        end
+    end
+    for index, character in ipairs(mk_player.characters) do
+        if fields["character_" .. index] then
+            mk_player.set_character(player, character.name)
         end
     end
 
-    --yay, packet spam
-    --however as formspecs are strings, need to update as cart changes
-    local formspec = generate_formspec(player)
-    player:set_inventory_formspec(table.concat(formspec, ""))
+    -- this also updates the inventory while it is open
+    if not fields.quit then
+        player:set_inventory_formspec(generate_formspec(player))
+    end
 end)

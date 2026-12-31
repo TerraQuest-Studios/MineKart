@@ -8,11 +8,12 @@ globals = {
 
     --mod provided
     "mk_track_manager",
+    "mk_player",
 }
 
 read_globals = {
     string = {fields = {"split"}},
-    table = {fields = {"copy", "getn"}},
+    table = {fields = {"copy", "getn", "insert_all"}},
 
     --luac
     "math", "table",

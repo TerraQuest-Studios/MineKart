@@ -1,3 +1,5 @@
+dofile(core.get_modpath("mk_player") .. "/characters.lua")
+
 core.settings:set_bool("enable_damage", false)
 
 core.register_on_newplayer(function(ObjectRef)
