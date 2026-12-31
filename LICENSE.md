@@ -23,33 +23,32 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 # Fonts
-bold.ttf, regular.ttf CC0 Kenney (kenney.nl), Kenney Fonts - kenvector_future.ttf, renamed so Luanti uses it as the
-bold and regular font
+bold.ttf, regular.ttf CC0 Kenney (kenney.nl), Kenney Fonts - kenvector_future.ttf, renamed so Luanti uses it as the bold and regular font
 
 # Menu
-background.png CC0 wsor4035
-header.png CC0 wsor - mk_intro_title.png from mk_intro, scaled up
-icon.png see submodule d240z - car inventory icon
+background.png CC0 wsor4035  
+header.png CC0 wsor - mk_intro_title.png from mk_intro, scaled up  
+icon.png see submodule d240z - car inventory icon  
 
 # Models
 mk_car_preview.glb CC BY 4.0 Sprint (https://sketchfab.com/Sprintpt) and wsor4035 - d240z.glb from d240z,
-with the seated mk_character.glb from mk_player (CC0 Kenney) added as the driver
-mk_character.glb CC0 Kenney (kenney.nl), Blocky Characters 2.0
-mk_racing_*.obj CC0 Kenney (kenney.nl), Racing Kit 1.2, converted with util/convert_racing_kit.py
+with the seated mk_character.glb from mk_player (CC0 Kenney) added as the driver  
+mk_character.glb CC0 Kenney (kenney.nl), Blocky Characters 2.0  
+mk_racing_*.obj CC0 Kenney (kenney.nl), Racing Kit 1.2, converted with util/convert_racing_kit.py  
 mk_tyres.obj MIT Copyright (c) 2020 APercy - tyres.b3d from https://github.com/APercy/trackelements,
-converted to obj. The license text above applies to it as well
+converted to obj. The license text above applies to it as well  
 
 # Sounds
 mk_crowd_cheer.ogg CC0 FoolBoyMedia - Crowd Cheer (https://freesound.org/people/FoolBoyMedia/sounds/397434/),
-cut, evened out and turned into a mono loop
+cut, evened out and turned into a mono loop  
 
 # Textures
-mk_bedrock.png CC-BY-SA 3.0 StarNinjas
-mk_dirt.png CC0 jp
-mk_grass.png CC0 jp
-mk_character_*.png CC0 Kenney (kenney.nl), Blocky Characters 2.0
-mk_intro_*.png CC0 wsor
-mk_racing_*.png CC0 Kenney (kenney.nl), Racing Kit 1.2
+mk_bedrock.png CC-BY-SA 3.0 StarNinjas  
+mk_dirt.png CC0 jp  
+mk_grass.png CC0 jp  
+mk_character_*.png CC0 Kenney (kenney.nl), Blocky Characters 2.0  
+mk_intro_*.png CC0 wsor  
+mk_racing_*.png CC0 Kenney (kenney.nl), Racing Kit 1.2  
 
 # Third Party
-see submodule d240z for its license
+see submodule d240z for its license  
