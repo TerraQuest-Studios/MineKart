@@ -36,3 +36,11 @@ for _, name in ipairs({
 }) do
     core.registered_privileges[name] = nil
 end
+
+--keep the chat clear when joining, no server status line or join message
+function core.get_server_status()
+    return nil
+end
+
+function core.send_join_message()
+end

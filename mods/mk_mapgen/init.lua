@@ -16,3 +16,7 @@ core.register_node("mk_mapgen:dirt_with_grass", {
 })
 
 core.register_mapgen_script(core.get_modpath("mk_mapgen") .. "/mapgen.lua")
+
+--singlenode never places these, but the engine logs errors to chat when they are missing
+core.register_alias("mapgen_stone", "air")
+core.register_alias("mapgen_water_source", "air")
