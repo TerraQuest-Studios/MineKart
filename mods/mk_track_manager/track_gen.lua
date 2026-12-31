@@ -254,6 +254,7 @@ local START = {
 local START_OUT = frame(10, 100)
 local BRIDGE_LEFT, BRIDGE_RIGHT = -20, 50
 local BRIDGE_Z = 90
+-- From the front to the back
 local GRID = {{6.8, 37.5}, {3.2, 32.5}, {6.8, 27.5}, {3.2, 22.5}}
 
 local function get_bridge(ramp)
@@ -655,23 +656,15 @@ local function move_player_to_start(player, track)
     player:set_look_vertical(0)
 end
 
--- Everyone in the area would be stuck in the new track, so they go to the start
-local function move_to_start(track)
-    local cars = 0
-    for _, object in ipairs(core.get_objects_in_area(
-            vector.new(-1, -1, -1), vector.new(SIZE, TOP, SIZE))) do
-        local entity = object:get_luaentity()
-        if entity and entity.name == "d240z:car" then
-            local slot = GRID[cars % #GRID + 1]
-            local pos, yaw = get_world_pos(track.base, slot[1], slot[2])
-            cars = cars + 1
-            object:set_velocity(vector.zero())
-            object:set_yaw(yaw)
-            object:set_pos(pos)
-        elseif object:is_player() and not object:get_attach() then
-            move_player_to_start(object, track)
-        end
+-- Returns the positions of the grid in the world, from the back to the front, and the yaw
+local function get_grid(track)
+    local positions, yaw = {}, nil
+    for index = #GRID, 1, -1 do
+        local pos
+        pos, yaw = get_world_pos(track.base, GRID[index][1], GRID[index][2])
+        table.insert(positions, pos)
     end
+    return positions, yaw
 end
 
 -- Returns the best of a few tracks: {base, pieces, tyres, taken, route, corners}
@@ -702,6 +695,14 @@ function mk_track_manager.is_ready()
     return current_track ~= nil
 end
 
+-- Puts the player into the car farthest back on the grid that is still free. Without one,
+-- or while they cannot use cars, they stand at the start instead.
+function mk_track_manager.move_to_grid(player)
+    if not current_track or player:get_attach() then return end
+    move_player_to_start(player, current_track)
+    mk_kart_manager.enter_car(player, (get_grid(current_track)))
+end
+
 -- Replaces the track in the world. callback(track) is called when it is done, with nil
 -- if there is no track for this seed.
 function mk_track_manager.generate_track(seed, callback)
@@ -712,8 +713,12 @@ function mk_track_manager.generate_track(seed, callback)
     mk_track_manager.emerge_area(vector.new(0, 0, 0), vector.new(SIZE - 1, TOP, SIZE - 1), function()
         write_track(track)
         fill_stands(track, seed)
-        move_to_start(track)
         current_track = track
+        mk_kart_manager.remove_cars()
+        mk_kart_manager.add_cars(get_grid(track))
+        for _, player in ipairs(core.get_connected_players()) do
+            mk_track_manager.move_to_grid(player)
+        end
         callback(track)
     end)
 end
@@ -730,17 +735,12 @@ local function generate_first_track()
             return core.after(0, generate_first_track)
         end
         core.log("action", "[mk_track_manager] starting with track " .. seed)
-        -- Also those who left the game outside of the area
-        for _, player in ipairs(core.get_connected_players()) do
-            if not player:get_attach() then
-                move_player_to_start(player, track)
-            end
-        end
     end)
 end
 
 core.after(0, generate_first_track)
 
+-- They get into a car after the intro
 core.register_on_joinplayer(function(player)
     if current_track then
         move_player_to_start(player, current_track)

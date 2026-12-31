@@ -1,6 +1,6 @@
 -- A black screen when joining: the logo fades in, then the credit below it. Both fade out,
 -- and then the black does, which shows the track and lets the crowd be heard.
--- Players cannot move or use cars until then.
+-- Players cannot move or use cars until then, and start in a car on the grid.
 
 -- When things happen, in seconds
 local LOGO_IN = 0.5
@@ -79,6 +79,7 @@ local function update(player, intro, dtime)
     if time > BLACK_OUT and not intro.has_crowd then
         intro.has_crowd = true
         mk_crowd.set_muted(player, false)
+        mk_track_manager.move_to_grid(player)
     end
 
     if time >= BLACK_OUT + FADE then
@@ -139,7 +140,8 @@ end)
 
 -- Driving is not affected by the physics of the player, so keep them out of cars as well
 local function is_in_intro(player)
-    return player and player:is_player() and intros[player:get_player_name()] ~= nil
+    local intro = player and player:is_player() and intros[player:get_player_name()]
+    return intro and not intro.has_crowd
 end
 
 local place_car = core.registered_items["d240z:car"].on_place

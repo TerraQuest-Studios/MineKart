@@ -23,6 +23,7 @@ clone the game and clone submodules
 
 The game starts with a new random track.
 `/gen_map` replaces the track with a new random one, and puts everyone at the start.
+There are 4 cars on the starting grid. Players start in the ones farthest back, in their own color.
 `/gen_map <seed>` makes the same track every time.
 
 The pieces are in `mk_racing_kit`. They are made from [Kenney's Racing Kit](https://kenney.nl/assets/racing-kit)

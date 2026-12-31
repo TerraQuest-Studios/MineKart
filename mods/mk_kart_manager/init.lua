@@ -1,3 +1,5 @@
+mk_kart_manager = {}
+
 dofile(core.get_modpath("mk_kart_manager") .. "/slopes.lua")
 
 -- d240z does not export its paint module, so load it for the textures
@@ -43,6 +45,102 @@ end
 -- The paint is set when placing the car, so the item does not need to keep it
 function car_entity:get_item()
     return ItemStack(self.puncher_has_car and "" or "d240z:car")
+end
+
+-- Cars belong to the track they were made on. Those in parts of the map that are not
+-- active cannot be removed with it, so they are once they get loaded.
+local storage = core.get_mod_storage()
+
+local get_car_staticdata = car_entity.get_staticdata
+function car_entity:get_staticdata()
+    local data = core.deserialize(get_car_staticdata(self), true) or {}
+    data.track = self.track
+    return core.serialize(data)
+end
+
+local activate_car = car_entity.on_activate
+function car_entity:on_activate(staticdata, ...)
+    activate_car(self, staticdata, ...)
+    local track = storage:get_int("track")
+    if staticdata and staticdata ~= "" then
+        local data = core.deserialize(staticdata, true) or {}
+        if data.track ~= track then
+            self.object:remove()
+            return
+        end
+    end
+    self.track = track
+end
+
+-- Removes every car, for a new track
+function mk_kart_manager.remove_cars()
+    storage:set_int("track", storage:get_int("track") + 1)
+    local cars = {}
+    for _, entity in pairs(core.luaentities) do
+        if entity.name == "d240z:car" then
+            table.insert(cars, entity)
+        end
+    end
+    for _, car in ipairs(cars) do
+        for _, occupant in pairs(table.copy(car.seats)) do
+            local player = core.get_player_by_name(occupant.name)
+            if player then
+                player:set_detach()
+            end
+        end
+        car.object:remove()
+    end
+end
+
+-- Places a car for every position, all in different colors
+function mk_kart_manager.add_cars(positions, yaw)
+    local unused = table.copy(colors)
+    for _, pos in ipairs(positions) do
+        local color = table.remove(unused, math.random(#unused))
+        local object = core.add_entity(pos, "d240z:car")
+        if object then
+            object:set_yaw(yaw)
+            object:get_luaentity():set_paint(paint.normalize(color))
+        end
+    end
+end
+
+-- Returns the car at a position if nobody is in it
+local function get_empty_car(pos)
+    for _, object in ipairs(core.get_objects_inside_radius(pos, 1.5)) do
+        local entity = object:get_luaentity()
+        if entity and entity.name == "d240z:car" and not next(entity.seats) then
+            return entity
+        end
+    end
+end
+
+-- Puts the player into the first empty car at one of the positions, which gets their
+-- color, and starts it. Returns whether they are in a car now.
+function mk_kart_manager.enter_car(player, positions)
+    local cars = {}
+    for _, pos in ipairs(positions) do
+        cars[#cars + 1] = get_empty_car(pos)
+    end
+    local car = cars[1]
+    if not car or player:get_attach() then
+        return false
+    end
+    car:on_rightclick(player)
+    if not player:get_attach() then
+        return false -- something keeps them out of cars, like the intro
+    end
+
+    local old_paint = car.paint
+    local new_paint = paint.normalize(colors[player:get_meta():get_int("cart_color") + 1])
+    for _, other in ipairs(cars) do
+        if other ~= car and other.paint == new_paint then
+            other:set_paint(old_paint) -- so that all colors stay different
+        end
+    end
+    car:set_paint(new_paint)
+    car:set_engine(true) -- otherwise it only starts once they drive
+    return true
 end
 
 -- The inventory: a preview on the left, and a tile for every choice on the right.
