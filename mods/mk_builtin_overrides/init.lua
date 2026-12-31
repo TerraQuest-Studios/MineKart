@@ -1,0 +1,25 @@
+--builtin chat commands to keep, every other builtin one gets removed
+local keep = {
+    clearinv = true,
+    clearobjects = true,
+    deleteblocks = true,
+    emergeblocks = true,
+    fixlight = true,
+    give = true,
+    giveme = true,
+    grant = true,
+    grantme = true,
+    help = true,
+    privs = true,
+    revoke = true,
+    revokeme = true,
+    spawnentity = true,
+    time = true,
+}
+
+--mod_origin check so commands from mods are left alone, regardless of load order
+for name, def in pairs(core.registered_chatcommands) do
+    if def.mod_origin == "*builtin*" and not keep[name] then
+        core.unregister_chatcommand(name)
+    end
+end
