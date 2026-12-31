@@ -20,3 +20,8 @@ minetest.register_node("mk_track_nodes:track_edge", {
     palette = "mk_palette.png",
     groups = {oddly_breakable_by_hand = 3},
 })
+
+--the texture trackelements uses for this comes from the minekart mod, which is not included
+minetest.override_item("trackelements:tyres_pile", {
+    tiles = {"[fill:16x16:#232323"},
+})

@@ -1,34 +1,28 @@
-local kart_textures = minetest.registered_entities["kartcar:kart"]["initial_properties"].textures
-colors = {}
+-- d240z does not export its paint module, so load it for the textures
+local paint = dofile(minetest.get_modpath("d240z") .. "/paint.lua")
 
-for color, _ in pairs(minekart.colors) do
-    table.insert(colors, color)
-end
+-- d240z paint names, black is the original paint
+local colors = {
+    "black", "white", "light_grey", "grey", "dark_grey", "red", "orange", "yellow", "lime",
+    "green", "dark_green", "cyan", "light_blue", "blue", "violet", "magenta", "pink", "brown",
+}
 
-minetest.override_item("kartcar:kart", {
-    stack_max = 1,
+-- players from before the kart was replaced still have the old item
+minetest.register_alias("kartcar:kart", "d240z:car")
+
+local car_textures = minetest.registered_entities["d240z:body"].initial_properties.textures
+local place_car = minetest.registered_items["d240z:car"].on_place
+
+minetest.override_item("d240z:car", {
     on_place = function(itemstack, placer, pointed_thing)
-		if pointed_thing.type ~= "node" then
-			return
-		end
+        if placer and placer:is_player() then
+            local color = colors[placer:get_meta():get_int("cart_color")+1]
+            itemstack:get_meta():set_string("paint", paint.normalize(color) or "")
+        end
+        place_car(itemstack, placer, pointed_thing)
 
-        local pointed_pos = pointed_thing.under
-		pointed_pos.y=pointed_pos.y+1
-
-		local kart = minetest.add_entity(pointed_pos, "kartcar:kart")
-		if kart and placer then
-            local ent = kart:get_luaentity()
-            local owner = placer:get_player_name()
-            ent.owner = owner
-			kart:set_yaw(placer:get_look_horizontal())
-			itemstack:take_item()
-            ent.object:set_acceleration({x=0,y=-minekart.gravity,z=0})
-
-            ent._color = minekart.colors[colors[placer:get_meta():get_int("cart_color")+1]]
-            minekart.paint(ent, minekart.colors[colors[placer:get_meta():get_int("cart_color")+1]])
-		end
-
-        return ItemStack("kartcar:kart")
+        --players always keep their car item
+        return ItemStack("d240z:car")
     end
 })
 
@@ -45,13 +39,11 @@ local function generate_formspec(player)
         display_color = table.concat(split, " ")
     end
 
-    local kt = table.copy(kart_textures)
-    for index, texture in pairs(kt) do
-        if texture:find("kart_painting.png") then
-            kt[index] = "kart_painting.png^[multiply:"..minekart.colors[colors[cv]]
-        end
+    local kt = table.copy(car_textures)
+    kt[1] = paint.get_texture(paint.normalize(colors[cv]))
+    for index, texture in ipairs(kt) do
+        kt[index] = minetest.formspec_escape(texture)
     end
-
 
     local tr180 = "^[transformR180"
     local formspec = {
@@ -70,7 +62,7 @@ local function generate_formspec(player)
         "button[4.5,0.9;2,0.5;Apply;Apply]",
         --middle
         "background[7,0;14,15;[combine:1x1^\\[noalpha\\^[colorize:#00000010;false]",
-        "model[8.5,1.5;10,10;test;kart_body.b3d;"..table.concat(kt, ",")..";-45,135;false;false;1,1]",
+        "model[8.5,1.5;10,10;test;d240z.glb;"..table.concat(kt, ",")..";-45,135;false;false;1,1]",
         --panel two
         "background[21,0;7,15;[combine:1x1^\\[noalpha\\^[colorize:#00000070;false]",
     }

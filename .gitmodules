@@ -1,9 +1,6 @@
-[submodule "mods/minekart"]
-	path = mods/minekart
-	url = https://github.com/APercy/minekart.git
-[submodule "mods/mobkit"]
-	path = mods/mobkit
-	url = https://github.com/TheTermos/mobkit.git
 [submodule "mods/trackelements"]
 	path = mods/trackelements
 	url = https://github.com/APercy/trackelements.git
+[submodule "mods/d240z"]
+	path = mods/d240z
+	url = https://github.com/TerraQuest-Studios/d240z

@@ -5,7 +5,7 @@ minetest.register_on_newplayer(function(ObjectRef)
     ObjectRef:override_day_night_ratio(1)
     ObjectRef:hud_set_hotbar_itemcount(1)
     ObjectRef:get_inventory():set_size("main", 1)
-    ObjectRef:get_inventory():set_stack("main", 1, "kartcar:kart")
+    ObjectRef:get_inventory():set_stack("main", 1, "d240z:car")
     minetest.chat_send_player(ObjectRef:get_player_name(), "use /gen_map to create a new map")
 end)
 
@@ -37,6 +37,6 @@ end)
 local old_item_drop = minetest.item_drop
 
 function minetest.item_drop(itemstack, dropper, pos)
-    if itemstack:get_name() == "kartcar:kart" then return itemstack end
+    if itemstack:get_name() == "d240z:car" then return itemstack end
     return old_item_drop(itemstack, dropper, pos)
 end
