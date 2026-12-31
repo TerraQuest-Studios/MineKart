@@ -101,7 +101,7 @@ end
 --sound--
 ---------
 
-local sounds = {} -- player name -> stand -> handle
+local sounds = {} -- player name -> stand -> handle, no entry for muted players
 
 local function update_sounds(player)
     local pos = player:get_pos()
@@ -133,6 +133,20 @@ local function stop_sounds(stand)
             core.sound_fade(playing[stand], GAIN / FADE_TIME, 0)
             playing[stand] = nil
         end
+    end
+end
+
+-- Muted players hear no cheering. When unmuted, it fades in right away.
+function mk_crowd.set_muted(player, is_muted)
+    local name = player:get_player_name()
+    if is_muted then
+        for _, handle in pairs(sounds[name] or {}) do
+            core.sound_fade(handle, GAIN / FADE_TIME, 0)
+        end
+        sounds[name] = nil
+    elseif not sounds[name] then
+        sounds[name] = {}
+        update_sounds(player)
     end
 end
 

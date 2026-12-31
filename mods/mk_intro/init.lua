@@ -1,5 +1,6 @@
 -- A black screen when joining: the logo fades in, then the credit below it. Both fade out,
--- and then the black does, which shows the track. Players cannot move or use cars until then.
+-- and then the black does, which shows the track and lets the crowd be heard.
+-- Players cannot move or use cars until then.
 
 -- When things happen, in seconds
 local LOGO_IN = 0.5
@@ -74,6 +75,12 @@ local function update(player, intro, dtime)
     end
     change(player, intro.black, "text", with_opacity("[fill:1x1:#000000", 1 - get_progress(time, BLACK_OUT)))
 
+    -- The time stays at BLACK_OUT until there is a track
+    if time > BLACK_OUT and not intro.has_crowd then
+        intro.has_crowd = true
+        mk_crowd.set_muted(player, false)
+    end
+
     if time >= BLACK_OUT + FADE then
         player:hud_remove(intro.black.id)
         for _, element in ipairs(intro.images) do
@@ -113,6 +120,7 @@ core.register_on_joinplayer(function(player)
     -- The chat is the only thing that is drawn above the black
     player:hud_set_flags({chat = false})
     player:set_physics_override({speed = 0, jump = 0})
+    mk_crowd.set_muted(player, true)
     intros[player:get_player_name()] = intro
 end)
 
