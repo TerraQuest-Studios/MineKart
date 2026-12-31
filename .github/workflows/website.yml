@@ -48,6 +48,12 @@ jobs:
       - name: Build the engine
         if: steps.engine.outputs.cache-hit != 'true'
         run: |
+          # Emscripten can make shared libraries, but they break the build: configure picks libzstd.so
+          # over the static library and cannot load it, and libzip.so does not link. Only make static ones.
+          sed -i 's/^emcmake cmake/& -DZSTD_BUILD_SHARED=OFF/' luanti-wasm/build_zstd.sh
+          sed -i 's/^emcmake cmake/& -DBUILD_SHARED_LIBS=OFF/' luanti-wasm/build_libzip.sh
+          grep -q ZSTD_BUILD_SHARED=OFF luanti-wasm/build_zstd.sh
+          grep -q BUILD_SHARED_LIBS=OFF luanti-wasm/build_libzip.sh
           docker build luanti-wasm -t luanti-wasm
           container=$(docker create luanti-wasm)
           docker cp "$container:/luanti-wasm/www" engine-www
