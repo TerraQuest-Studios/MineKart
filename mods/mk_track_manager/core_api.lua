@@ -1,4 +1,4 @@
-local function emerge_callback(blockpos, action, calls_remaining, param)
+local function emerge_callback(_blockpos, _action, calls_remaining, param)
     if not param.total then
         param.total = calls_remaining + 1
         param.current = 0
@@ -16,5 +16,5 @@ function mk_track_manager.emerge_area(pos1, pos2, callback, input_data)
         start_time = os.clock(),
         data = input_data,
     }
-    minetest.emerge_area(pos1, pos2, emerge_callback, param)
+    core.emerge_area(pos1, pos2, emerge_callback, param)
 end

@@ -1,5 +1,5 @@
 -- d240z does not export its paint module, so load it for the textures
-local paint = dofile(minetest.get_modpath("d240z") .. "/paint.lua")
+local paint = dofile(core.get_modpath("d240z") .. "/paint.lua")
 
 -- d240z paint names, black is the original paint
 local colors = {
@@ -8,12 +8,12 @@ local colors = {
 }
 
 -- players from before the kart was replaced still have the old item
-minetest.register_alias("kartcar:kart", "d240z:car")
+core.register_alias("kartcar:kart", "d240z:car")
 
-local car_textures = minetest.registered_entities["d240z:body"].initial_properties.textures
-local place_car = minetest.registered_items["d240z:car"].on_place
+local car_textures = core.registered_entities["d240z:body"].initial_properties.textures
+local place_car = core.registered_items["d240z:car"].on_place
 
-minetest.override_item("d240z:car", {
+core.override_item("d240z:car", {
     on_place = function(itemstack, placer, pointed_thing)
         if placer and placer:is_player() then
             local color = colors[placer:get_meta():get_int("cart_color")+1]
@@ -42,7 +42,7 @@ local function generate_formspec(player)
     local kt = table.copy(car_textures)
     kt[1] = paint.get_texture(paint.normalize(colors[cv]))
     for index, texture in ipairs(kt) do
-        kt[index] = minetest.formspec_escape(texture)
+        kt[index] = core.formspec_escape(texture)
     end
 
     local tr180 = "^[transformR180"
@@ -70,15 +70,15 @@ local function generate_formspec(player)
     return formspec
 end
 
-minetest.register_on_joinplayer(function(player, last_login)
+core.register_on_joinplayer(function(player)
     local formspec = generate_formspec(player)
     player:set_inventory_formspec(table.concat(formspec, ""))
 end)
 
-minetest.register_on_player_receive_fields(function(player, formname, fields)
+core.register_on_player_receive_fields(function(player, formname, fields)
     if formname ~= "" then return end
 
-    for key, val in pairs(fields) do
+    for key in pairs(fields) do
         if key:find("cln") then
             local split = key:split("_")
             local index = tonumber(split[1])
@@ -89,7 +89,7 @@ minetest.register_on_player_receive_fields(function(player, formname, fields)
             end
             player:get_meta():set_int("inv_cart_color", index-1)
             local formspec = generate_formspec(player)
-            minetest.show_formspec(player:get_player_name(), "", table.concat(formspec, ""))
+            core.show_formspec(player:get_player_name(), "", table.concat(formspec, ""))
         elseif key:find("crn") then
             local split = key:split("_")
             local index = tonumber(split[1])
@@ -100,7 +100,7 @@ minetest.register_on_player_receive_fields(function(player, formname, fields)
             end
             player:get_meta():set_int("inv_cart_color", index-1)
             local formspec = generate_formspec(player)
-            minetest.show_formspec(player:get_player_name(), "", table.concat(formspec, ""))
+            core.show_formspec(player:get_player_name(), "", table.concat(formspec, ""))
         elseif key == "Apply" then
             player:get_meta():set_int("cart_color", player:get_meta():get_int("inv_cart_color"))
         end

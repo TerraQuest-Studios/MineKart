@@ -1,4 +1,4 @@
-local modpath = minetest.get_modpath("mk_track_manager")
+local modpath = core.get_modpath("mk_track_manager")
 
 mk_track_manager = {}
 
