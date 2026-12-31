@@ -1,1 +1,0 @@
-code wsor MIT
